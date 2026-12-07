@@ -6,7 +6,7 @@ COPY server/package.json server/
 COPY client/package.json client/
 RUN npm ci --foreground-scripts
 COPY . .
-RUN npm run build && npm prune --omit=dev
+RUN npm run build:server && npm run build && npm prune --omit=dev
 
 FROM node:22-bookworm-slim
 WORKDIR /app

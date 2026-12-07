@@ -45,7 +45,7 @@ export function createApp() {
 }
 
 /**
- * Vercel entrypoint (vercel.json → services.server.entrypoint). On Vercel the Express app
+ * Vercel entrypoint, re-exported by the root api/index.ts (vercel.json rewrites /api/* there). On Vercel the Express app
  * runs as a function, so it is default-exported instead of calling listen(); the
  * database (schema + demo seed) is prepared lazily on the first request.
  * Local dev and Docker still start through src/index.ts.

@@ -136,7 +136,7 @@ docker compose up --build
 ### Option C: production build locally
 
 ```bash
-npm run build
+npm run build:server && npm run build
 npm start            # serves API + client/dist on http://localhost:4000
 ```
 
@@ -160,14 +160,14 @@ npm run lint      # strict TypeScript typecheck for server and client
 
 ## Deploying on Vercel
 
-`vercel.json` deploys the repo as one Vercel project with two [services](https://vercel.com/docs/services):
+`vercel.json` deploys the repo as one ordinary Vercel project (no services):
 
-| Service | Root | Public path | What it is |
+| Piece | Source | Public path | What it is |
 | --- | --- | --- | --- |
-| `client` | `client/` | `/*` (catch-all) | Vite + React build, with an SPA fallback to `index.html` |
-| `server` | `server/` | `/api/*` | Express app, default-exported from `server/src/app.ts` and run as a Vercel Function |
+| Static site | `client/` → `client/dist` | `/*` (SPA fallback to `index.html`) | Vite + React build (`npm run build` builds only the client) |
+| Function | `api/index.ts` | `/api/*` (rewritten to `/api`) | Re-exports the Express app from `server/src/app.ts`; routes keep their full `/api/...` paths |
 
-The client calls the API with relative `/api/...` URLs on the same domain, so no service binding is needed.
+Import settings: project name = repo name, Framework Preset = Other (vercel.json sets `framework: null`), Root Directory = `./` (never `client` or `server`), no build/output/install overrides. The client calls the API with relative `/api/...` URLs on the same domain.
 
 Environment variables (Project Settings → Environment Variables):
 
