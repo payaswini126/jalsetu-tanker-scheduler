@@ -110,7 +110,7 @@ Full DDL: [`db/mysql-schema.sql`](db/mysql-schema.sql). The same tables are crea
 - **Backend:** Node.js, Express 4, TypeScript, zod validation, JWT (`jsonwebtoken`), `bcryptjs`, helmet
 - **Database:** MySQL 8 (docker-compose) or SQLite (`better-sqlite3`), through Knex
 - **Testing:** Vitest + Supertest, 32 tests: unit tests for pricing and forecasting, and API tests for auth, RBAC, validation and the booking state machine
-- **DevOps:** GitHub Actions CI (typecheck → test → build), multi-stage Dockerfile, Playwright screenshot script
+- **DevOps:** GitHub Actions workflow (typecheck → test → build) in [`docs/ci/ci.yml`](docs/ci/ci.yml) (copy it to `.github/workflows/` to turn it on), multi-stage Dockerfile, Playwright screenshot script
 
 ## Getting started
 
@@ -223,7 +223,7 @@ With the seeded data (captured 7 Dec 2026), the dashboard shows **₹20,000 paid
 ├── db/mysql-schema.sql     MySQL 8 DDL
 ├── docker-compose.yml      MySQL + app
 ├── scripts/screenshots.mjs Playwright screenshot capture
-└── docs/screenshots/
+└── docs/{screenshots,ci}/
 ```
 
 ## Roadmap
