@@ -1,0 +1,31 @@
+{
+  "name": "jalsetu-tanker-scheduler",
+  "version": "1.0.0",
+  "private": true,
+  "description": "Water-tanker scheduling, sump forecasting and fair-price checks for Bengaluru apartment communities",
+  "workspaces": [
+    "server",
+    "client"
+  ],
+  "scripts": {
+    "dev": "npm run db:setup -w server && concurrently -n api,web -c blue,green \"npm run dev -w server\" \"npm run dev -w client\"",
+    "build": "npm run build -w server && npm run build -w client",
+    "start": "npm run start -w server",
+    "test": "npm test -w server",
+    "lint": "npm run typecheck -w server && npm run typecheck -w client",
+    "screenshots": "node scripts/screenshots.mjs"
+  },
+  "devDependencies": {
+    "concurrently": "^9.1.0",
+    "playwright-core": "^1.65.2"
+  },
+  "engines": {
+    "node": ">=20"
+  },
+  "license": "MIT",
+  "allowScripts": {
+    "better-sqlite3@12.11.1": true,
+    "esbuild@0.28.2": true,
+    "esbuild@0.21.5": true
+  }
+}
