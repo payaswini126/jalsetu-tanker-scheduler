@@ -6,6 +6,7 @@ import express from 'express';
 import helmet from 'helmet';
 import morgan from 'morgan';
 import { config } from './config.js';
+import { ensureDatabase } from './db/init.js';
 import { errorHandler, notFound } from './middleware/errors.js';
 import { authRouter } from './routes/auth.js';
 import { bookingsRouter } from './routes/bookings.js';
@@ -42,3 +43,23 @@ export function createApp() {
   app.use(errorHandler);
   return app;
 }
+
+/**
+ * Vercel entrypoint (vercel.json → services.server.entrypoint). On Vercel the Express app
+ * runs as a function, so it is default-exported instead of calling listen(); the
+ * database (schema + demo seed) is prepared lazily on the first request.
+ * Local dev and Docker still start through src/index.ts.
+ */
+const vercelApp = express();
+vercelApp.use((_req, res, next) => {
+  ensureDatabase().then(
+    () => next(),
+    (err) => {
+      console.error('Database init failed', err);
+      res.status(503).json({ error: 'Database unavailable, please retry shortly' });
+    },
+  );
+});
+vercelApp.use(createApp());
+
+export default vercelApp;
