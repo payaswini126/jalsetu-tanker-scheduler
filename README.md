@@ -106,7 +106,7 @@ Full DDL: [`db/mysql-schema.sql`](db/mysql-schema.sql). The same tables are crea
 
 ## Tech stack
 
-- **Frontend:** React 18, TypeScript, Vite, React Router, hand-written responsive CSS and a dependency-free SVG chart
+- **Frontend:** React 18, TypeScript, Vite, React Router, Framer Motion and Lenis. Candy-water design system in hand-written CSS: colour-block bento tiles, pill toggles, sticker tags, an animated sump gauge, an SVG water-drop mascot, an interactive canvas water hero, View Transitions between screens, and full `prefers-reduced-motion` support
 - **Backend:** Node.js, Express 4, TypeScript, zod validation, JWT (`jsonwebtoken`), `bcryptjs`, helmet
 - **Database:** MySQL 8 (docker-compose) or SQLite (`better-sqlite3`), through Knex
 - **Testing:** Vitest + Supertest, 32 tests: unit tests for pricing and forecasting, and API tests for auth, RBAC, validation and the booking state machine

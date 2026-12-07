@@ -1,11 +1,14 @@
+import { motion } from 'framer-motion';
 import { useCallback, useEffect, useState } from 'react';
 import { api } from '../api/client';
 import type { Booking } from '../api/types';
 import { useAuth } from '../auth';
 import { FlagBadge, StatusBadge } from '../components/Badges';
+import PillTabs from '../components/PillTabs';
 import { inr, istDateTime, litres, shortDate } from '../format';
 
 const FILTERS = ['ACTIVE', 'DELIVERED', 'CANCELLED', ''] as const;
+const FILTER_ICON: Record<string, string> = { ACTIVE: '🟢', DELIVERED: '✅', CANCELLED: '✖', '': '✦' };
 
 export default function Bookings() {
   const { user } = useAuth();
@@ -29,22 +32,25 @@ export default function Bookings() {
     }
   }
 
+  const litresTotal = rows.reduce((s, b) => s + b.capacityL, 0);
+
   return (
     <div className="page">
       <header className="page-head">
         <div>
-          <h1>{isManager ? 'Bookings' : 'Water deliveries'}</h1>
+          <p className="eyebrow">{rows.length} tankers · {litres(litresTotal)} of water</p>
+          <h1 className="display">{isManager ? <>All <em>bookings</em></> : <>Water <em>deliveries</em></>}</h1>
           <p className="muted">
             {isManager ? 'Gate OTPs are visible only to you. Give it to the driver once the water is in the sump.' : 'Tankers scheduled for your society.'}
           </p>
         </div>
-        <div className="seg">
-          {FILTERS.map((f) => (
-            <button key={f || 'ALL'} className={f === filter ? 'on' : ''} onClick={() => setFilter(f)}>
-              {f ? f[0] + f.slice(1).toLowerCase() : 'All'}
-            </button>
-          ))}
-        </div>
+        <PillTabs
+          id="booking-filter"
+          ariaLabel="Filter bookings"
+          options={FILTERS.map((f) => ({ value: f, label: <>{FILTER_ICON[f]} {f ? f[0] + f.slice(1).toLowerCase() : 'All'}</> }))}
+          value={filter}
+          onChange={setFilter}
+        />
       </header>
       {error && <div className="alert error">{error}</div>}
       <div className="card table-wrap">
@@ -60,20 +66,20 @@ export default function Bookings() {
               {isManager && <th />}
             </tr>
           </thead>
-          <tbody>
-            {rows.map((b) => (
-              <tr key={b.id}>
+          <tbody key={filter}>
+            {rows.map((b, i) => (
+              <motion.tr key={b.id} initial={{ opacity: 0, y: 10 }} animate={{ opacity: 1, y: 0 }} transition={{ delay: Math.min(i, 12) * 0.035 }}>
                 <td data-label="Slot">
-                  {shortDate(b.slotDate)}
+                  <span className="date-chip">{shortDate(b.slotDate)}</span>
                   <small className="muted block">{b.slotWindow.toLowerCase()}</small>
                 </td>
                 <td data-label="Tanker">
-                  {litres(b.capacityL)}
+                  <strong>{litres(b.capacityL)}</strong>
                   {b.vehicleNo && <small className="muted block">{b.vehicleNo} · {b.driverName}</small>}
                 </td>
                 <td data-label="Supplier">{b.vendorName}</td>
                 <td data-label="Price">
-                  {inr(b.quotedPrice)}
+                  <strong>{inr(b.quotedPrice)}</strong>
                   <div><FlagBadge flag={b.flag} pct={b.overchargePct} /></div>
                 </td>
                 <td data-label="Status">
@@ -92,11 +98,11 @@ export default function Bookings() {
                     )}
                   </td>
                 )}
-              </tr>
+              </motion.tr>
             ))}
             {rows.length === 0 && (
               <tr>
-                <td colSpan={7} className="muted center">No bookings here.</td>
+                <td colSpan={7} className="muted center">No bookings here. 🌵</td>
               </tr>
             )}
           </tbody>

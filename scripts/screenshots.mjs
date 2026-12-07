@@ -20,10 +20,22 @@ async function session(email, viewport = { width: 1440, height: 900 }) {
   return { ctx, page };
 }
 
+// Scroll through the page so scroll-reveal sections appear, then let count-ups and charts finish.
+async function settle(page) {
+  await page.evaluate(async () => {
+    for (let y = 0; y <= document.body.scrollHeight; y += 300) {
+      window.scrollTo(0, y);
+      await new Promise((r) => setTimeout(r, 60));
+    }
+    window.scrollTo(0, 0);
+  });
+  await page.waitForTimeout(2200);
+}
+
 async function shot(page, name, path, waitFor) {
   await page.goto(`${APP}${path}`);
   if (waitFor) await page.waitForSelector(waitFor);
-  await page.waitForTimeout(400);
+  await settle(page);
   await page.screenshot({ path: `${OUT}${name}.png`, fullPage: true });
   console.log('saved', name);
 }
@@ -39,7 +51,7 @@ async function shot(page, name, path, waitFor) {
   await page.goto(`${APP}/book`);
   await page.waitForSelector('.quote');
   await page.locator('.quote').first().click();
-  await page.waitForTimeout(300);
+  await page.waitForTimeout(900);
   await page.screenshot({ path: `${OUT}03-book-tanker-quotes.png`, fullPage: true });
   console.log('saved 03-book-tanker-quotes');
   await shot(page, '04-manager-bookings-otp', '/bookings', 'table');

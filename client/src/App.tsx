@@ -2,6 +2,7 @@ import { Navigate, Route, Routes } from 'react-router-dom';
 import type { Role } from './api/types';
 import { useAuth } from './auth';
 import Layout from './components/Layout';
+import Mascot from './components/Mascot';
 import BookTanker from './pages/BookTanker';
 import Bookings from './pages/Bookings';
 import Complaints from './pages/Complaints';
@@ -12,7 +13,7 @@ import VendorJobs from './pages/VendorJobs';
 
 function Protected({ roles, children }: { roles?: Role[]; children: JSX.Element }) {
   const { user, loading } = useAuth();
-  if (loading) return <div className="center muted">Loading…</div>;
+  if (loading) return <div className="loader"><Mascot size={84} /><span>Filling up…</span></div>;
   if (!user) return <Navigate to="/login" replace />;
   if (roles && !roles.includes(user.role)) return <Navigate to="/" replace />;
   return <Layout>{children}</Layout>;
