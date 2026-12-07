@@ -7,8 +7,11 @@ function buildKnex(): Knex {
   if (config.db.client === 'mysql') {
     return knexFactory({
       client: 'mysql2',
-      connection: { ...config.db.mysql, timezone: 'Z', dateStrings: true },
-      pool: { min: 0, max: 10 },
+      connection: config.db.mysqlUrl
+        ? { uri: config.db.mysqlUrl, timezone: 'Z', dateStrings: true }
+        : { ...config.db.mysql, timezone: 'Z', dateStrings: true },
+      // keep the pool small: every serverless instance opens its own connections
+      pool: { min: 0, max: config.db.mysqlUrl || process.env.VERCEL ? 2 : 10 },
     });
   }
   const file = config.db.sqliteFile;

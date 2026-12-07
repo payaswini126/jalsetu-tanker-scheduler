@@ -158,6 +158,24 @@ npm test          # vitest + supertest against an in-memory SQLite DB
 npm run lint      # strict TypeScript typecheck for server and client
 ```
 
+## Deploying on Vercel
+
+`vercel.json` deploys the repo as one Vercel project with two [services](https://vercel.com/docs/services):
+
+| Service | Root | Public path | What it is |
+| --- | --- | --- | --- |
+| `client` | `client/` | `/*` (catch-all) | Vite + React build, with an SPA fallback to `index.html` |
+| `server` | `server/` | `/api/*` | Express app, default-exported from `server/src/app.ts` and run as a Vercel Function |
+
+The client calls the API with relative `/api/...` URLs on the same domain, so no service binding is needed.
+
+Environment variables (Project Settings → Environment Variables):
+
+- `JWT_SECRET` (**required**): any long random string. The API refuses to start in production without it.
+- Database, pick one:
+  - Default, nothing to set: SQLite in `/tmp`, re-seeded with demo data on every cold start. Good for a portfolio demo; data does not persist.
+  - Persistent: `DB_CLIENT=mysql` plus `DATABASE_URL=mysql://user:pass@host:3306/jalsetu` (or the `MYSQL_*` variables) pointing at a hosted MySQL 8 database. Tables and demo data are created on first request.
+
 ## API reference
 
 All endpoints are under `/api`. Authenticated routes need `Authorization: Bearer <jwt>`. Validation errors return `400 { error, details: [{ field, message }] }`.
